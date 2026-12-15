@@ -1,0 +1,37 @@
+# Membangun image Docker di GitHub (RAM 7 GB, gratis) lalu mendorongnya ke ghcr.io.
+# Render (paket gratis, RAM 512 MB) hanya menarik image jadi ini, karena `next build` butuh ±2 GB.
+name: Bangun image
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/bagas247/capstone:latest
+          # Ikut tertanam saat build. Harus sama dengan URL layanan di Render.
+          build-args: |
+            NEXT_PUBLIC_SERVER_URL=https://kaca-alumunium-bagas247.onrender.com
+          cache-from: type=gha
+          cache-to: type=gha,mode=max

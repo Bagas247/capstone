@@ -1,18 +1,24 @@
 # Blueprint Render (paket gratis) untuk demo capstone.
 # Deploy: https://dashboard.render.com/blueprint/new?repo=https://github.com/Bagas247/capstone
 #
+# Image dibangun oleh GitHub Actions (.github/workflows/image.yml) karena `next build` butuh ±2 GB RAM,
+# sedangkan paket gratis Render hanya 512 MB. Render cukup menarik image jadi dari ghcr.io.
+# Image harus berstatus Public (GitHub > profil > Packages > capstone > Package settings > Change visibility).
+#
 # PENTING (paket gratis):
 # - Disk bersifat sementara: database & upload RESET setiap restart/deploy. Karena itu `npm run seed`
 #   dijalankan tiap start supaya produk contoh dan akun admin selalu ada kembali.
 # - Layanan "tidur" setelah 15 menit tanpa trafik; akses pertama setelahnya butuh ±1 menit.
 # - Email tidak terkirim (SMTP belum diisi) dan pembayaran hanya transfer manual.
+# - Setelah image baru dibangun (push ke main), klik "Manual Deploy" di Render untuk menariknya.
 services:
   - type: web
     name: kaca-alumunium-bagas247
-    runtime: docker
+    runtime: image
+    image:
+      url: ghcr.io/bagas247/capstone:latest
     plan: free
     region: singapore
-    dockerfilePath: ./Dockerfile
     healthCheckPath: /api/produk?limit=1
     dockerCommand: sh -c "npm run seed && npm start"
     envVars:
@@ -24,8 +30,6 @@ services:
         value: file:/data/kaca.db
       - key: PEMBAYARAN_SIMULASI
         value: "false"
-      # Dipakai saat build (ikut tertanam). Kalau Render memberi nama lain (karena nama bentrok),
-      # ubah nilai ini ke URL sebenarnya lalu Manual Deploy > Clear build cache & deploy.
       - key: NEXT_PUBLIC_SERVER_URL
         value: https://kaca-alumunium-bagas247.onrender.com
       - key: PAYLOAD_SECRET
