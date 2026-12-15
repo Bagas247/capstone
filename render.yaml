@@ -1,0 +1,39 @@
+# Blueprint Render (paket gratis) untuk demo capstone.
+# Deploy: https://dashboard.render.com/blueprint/new?repo=https://github.com/Bagas247/capstone
+#
+# PENTING (paket gratis):
+# - Disk bersifat sementara: database & upload RESET setiap restart/deploy. Karena itu `npm run seed`
+#   dijalankan tiap start supaya produk contoh dan akun admin selalu ada kembali.
+# - Layanan "tidur" setelah 15 menit tanpa trafik; akses pertama setelahnya butuh ±1 menit.
+# - Email tidak terkirim (SMTP belum diisi) dan pembayaran hanya transfer manual.
+services:
+  - type: web
+    name: kaca-alumunium-bagas247
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/produk?limit=1
+    dockerCommand: sh -c "npm run seed && npm start"
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TZ
+        value: Asia/Jakarta
+      - key: DATABASE_URL
+        value: file:/data/kaca.db
+      - key: PEMBAYARAN_SIMULASI
+        value: "false"
+      # Dipakai saat build (ikut tertanam). Kalau Render memberi nama lain (karena nama bentrok),
+      # ubah nilai ini ke URL sebenarnya lalu Manual Deploy > Clear build cache & deploy.
+      - key: NEXT_PUBLIC_SERVER_URL
+        value: https://kaca-alumunium-bagas247.onrender.com
+      - key: PAYLOAD_SECRET
+        generateValue: true
+      # Akun pemilik yang dibuat oleh seed. Isi sendiri di dashboard Render (jangan ditulis di repo).
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        value: Admin Divisi Alumunium
