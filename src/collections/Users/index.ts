@@ -1,88 +1,76 @@
 import type { CollectionConfig } from 'payload'
 
-import { adminOnly } from '@/access/adminOnly'
-import { adminOnlyFieldAccess } from '@/access/adminOnlyFieldAccess'
-import { publicAccess } from '@/access/publicAccess'
-import { adminOrSelf } from '@/access/adminOrSelf'
-import { checkRole } from '@/access/utilities'
-
-import { ensureFirstUserIsAdmin } from './hooks/ensureFirstUserIsAdmin'
+import {
+  developerAtauDiriSendiri,
+  developerSaja,
+  fieldDeveloperSaja,
+  isStaf,
+  publik,
+  stafAtauDiriSendiri,
+} from '@/access'
 
 export const Users: CollectionConfig = {
   slug: 'users',
+  labels: { singular: 'Pengguna', plural: 'Pengguna' },
   access: {
-    admin: ({ req: { user } }) => checkRole(['admin'], user),
-    create: publicAccess,
-    delete: adminOnly,
-    read: adminOrSelf,
-    unlock: adminOnly,
-    update: adminOrSelf,
+    // Panel /admin hanya untuk admin & developer
+    admin: ({ req: { user } }) => isStaf(user),
+    create: publik, // pendaftaran pembeli
+    read: stafAtauDiriSendiri,
+    update: developerAtauDiriSendiri,
+    delete: developerSaja,
+    unlock: developerSaja,
   },
   admin: {
-    group: 'Users',
+    group: 'Pengaturan',
     defaultColumns: ['name', 'email', 'roles'],
     useAsTitle: 'name',
   },
   auth: {
-    tokenExpiration: 1209600,
+    tokenExpiration: 60 * 60 * 24 * 14,
+    maxLoginAttempts: 8,
+    lockTime: 10 * 60 * 1000,
+    // Lupa sandi: pembeli mengatur ulang lewat halaman website (bukan panel admin).
+    forgotPassword: {
+      expiration: 60 * 60 * 1000,
+      generateEmailSubject: () => 'Atur ulang sandi akun Anda',
+      generateEmailHTML: (args) => {
+        const situs = (process.env.NEXT_PUBLIC_SERVER_URL || 'http://localhost:3000').replace(/\/$/, '')
+        const tautan = `${situs}/atur-sandi?token=${encodeURIComponent(args?.token ?? '')}`
+        return `<p>Halo,</p><p>Kami menerima permintaan mengatur ulang sandi akun Anda. Klik tautan berikut (berlaku 1 jam):</p><p><a href="${tautan}">${tautan}</a></p><p>Bila Anda tidak memintanya, abaikan email ini.</p>`
+      },
+    },
   },
   fields: [
-    {
-      name: 'name',
-      type: 'text',
-    },
+    { name: 'name', label: 'Nama', type: 'text', required: true },
+    { name: 'whatsapp', label: 'No. HP', type: 'text' },
     {
       name: 'roles',
+      label: 'Peran',
       type: 'select',
-      access: {
-        create: adminOnlyFieldAccess,
-        read: adminOnlyFieldAccess,
-        update: adminOnlyFieldAccess,
-      },
-      defaultValue: ['customer'],
       hasMany: true,
-      hooks: {
-        beforeChange: [ensureFirstUserIsAdmin],
+      defaultValue: ['customer'],
+      saveToJWT: true,
+      access: {
+        // Siapa pun boleh membaca perannya sendiri; hanya developer yang boleh mengubah.
+        create: fieldDeveloperSaja,
+        update: fieldDeveloperSaja,
       },
       options: [
-        {
-          label: 'admin',
-          value: 'admin',
-        },
-        {
-          label: 'customer',
-          value: 'customer',
-        },
+        { label: 'Developer', value: 'developer' },
+        { label: 'Admin', value: 'admin' },
+        { label: 'Pembeli', value: 'customer' },
       ],
-    },
-    {
-      name: 'orders',
-      type: 'join',
-      collection: 'orders',
-      on: 'customer',
-      admin: {
-        allowCreate: false,
-        defaultColumns: ['id', 'createdAt', 'total', 'currency', 'items'],
-      },
-    },
-    {
-      name: 'cart',
-      type: 'join',
-      collection: 'carts',
-      on: 'customer',
-      admin: {
-        allowCreate: false,
-        defaultColumns: ['id', 'createdAt', 'total', 'currency', 'items'],
-      },
-    },
-    {
-      name: 'addresses',
-      type: 'join',
-      collection: 'addresses',
-      on: 'customer',
-      admin: {
-        allowCreate: false,
-        defaultColumns: ['id'],
+      hooks: {
+        beforeChange: [
+          async ({ operation, req, value }) => {
+            if (operation !== 'create') return value
+            // Pengguna pertama otomatis jadi developer (pemilik sistem)
+            const ada = await req.payload.count({ collection: 'users', overrideAccess: true })
+            if (ada.totalDocs === 0) return ['developer']
+            return value && value.length ? value : ['customer']
+          },
+        ],
       },
     },
   ],

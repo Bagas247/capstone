@@ -1,0 +1,454 @@
+/* ===== Halaman pesanan, pembayaran, percakapan, lacak, kontak ===== */
+.pn {
+  max-width: 920px;
+  margin: 32px auto 80px;
+  padding: 0 var(--tepi);
+  display: grid;
+  gap: 24px;
+}
+
+.pn__kepala {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.pn__kepala h1 {
+  font-size: clamp(1.4rem, 3.4vw, 1.9rem);
+  margin: 0 0 4px;
+}
+
+.pn__kepala p {
+  margin: 0;
+  color: var(--tinta-2);
+}
+
+.pn__lencana {
+  display: inline-block;
+  padding: 3px 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 1px solid var(--tinta);
+  border-radius: 999px;
+  background: #fff;
+}
+
+.pn__lencana--ok {
+  background: var(--kaca-muda);
+  border-color: var(--kaca);
+  color: #15523f;
+}
+
+.pn__lencana--tunggu {
+  background: color-mix(in srgb, var(--meteran) 35%, #fff);
+  border-color: #c79a0c;
+}
+
+.pn__lencana--galat {
+  background: #fbe9e7;
+  border-color: var(--galat);
+  color: var(--galat);
+}
+
+.pn__kartu {
+  padding: 20px 22px;
+  background: #fff;
+  border: 1px solid var(--garis);
+  border-top: 3px solid var(--tinta);
+}
+
+.pn__kartu--sorot {
+  border-top-color: var(--meteran);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--meteran) 45%, transparent);
+}
+
+.pn__kartu h2 {
+  font-size: 1.1rem;
+  margin: 0 0 12px;
+}
+
+.pn__kartu h3 {
+  font-size: 0.95rem;
+  margin: 16px 0 6px;
+}
+
+.pn__kartu p {
+  margin: 0 0 10px;
+}
+
+.pn__baris {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--garis);
+}
+
+.pn__baris:last-child {
+  border-bottom: 0;
+}
+
+.pn__baris--besar strong {
+  font-size: 1.3rem;
+  font-variation-settings: 'wdth' 112;
+}
+
+.pn__daftar {
+  list-style: none;
+  margin: 0 0 8px;
+  padding: 0;
+}
+
+.pn__daftar > li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--garis);
+}
+
+.pn__daftar > li:last-child {
+  border-bottom: 0;
+}
+
+.pn__daftar pre {
+  margin: 4px 0 0;
+  font: inherit;
+  font-size: 0.85rem;
+  color: var(--tinta-2);
+  white-space: pre-wrap;
+}
+
+.pn__pilihan {
+  display: grid;
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+
+.pn__opsi {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border: 1px solid var(--garis);
+  background: var(--kertas);
+  cursor: pointer;
+}
+
+.pn__opsi:has(input:checked) {
+  border-color: var(--kaca);
+  background: var(--kaca-muda);
+}
+
+.pn__opsi input {
+  margin-top: 4px;
+}
+
+.pn__opsi small {
+  display: block;
+  color: var(--tinta-2);
+}
+
+.pn__aksi {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.pn__rekening {
+  list-style: none;
+  margin: 8px 0 12px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.pn__rekening li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding: 10px 12px;
+  border: 1px dashed var(--profil);
+  background: var(--kertas);
+}
+
+.pn__rekening strong {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+}
+
+.pn__tabel {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.pn__tabel th,
+.pn__tabel td {
+  padding: 8px 8px 8px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--garis);
+  vertical-align: top;
+}
+
+.pn__tabel th {
+  font-size: 0.8rem;
+  color: var(--tinta-2);
+  font-weight: 600;
+}
+
+.pn__tabel .kanan {
+  text-align: right;
+}
+
+.pn__gambar {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: 12px;
+  border: 1px solid var(--garis);
+}
+
+/* Percakapan */
+.pn__chat {
+  max-height: 420px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  background: var(--kertas);
+  border: 1px solid var(--garis);
+  margin-bottom: 12px;
+}
+
+.pn__gelembung {
+  align-self: flex-start;
+  max-width: 85%;
+  padding: 8px 12px;
+  background: #fff;
+  border: 1px solid var(--garis);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.pn__gelembung--saya {
+  align-self: flex-end;
+  background: var(--kaca-muda);
+  border-color: var(--kaca);
+}
+
+.pn__gelembung small {
+  display: block;
+  color: var(--tinta-2);
+  font-size: 0.75rem;
+  margin-bottom: 2px;
+}
+
+.pn__sistem {
+  align-self: center;
+  max-width: 92%;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--tinta-2);
+}
+
+.pn__kirim {
+  display: grid;
+  gap: 8px;
+}
+
+.pn__kirim textarea,
+.pn__berkas input,
+.pn__form input,
+.pn__form select,
+.pn__form textarea {
+  width: 100%;
+  padding: 10px 12px;
+  font: inherit;
+  border: 1px solid var(--profil);
+  background: #fff;
+  color: var(--tinta);
+  border-radius: 2px;
+}
+
+.pn__form {
+  display: grid;
+  gap: 14px;
+  max-width: 520px;
+}
+
+.pn__form label {
+  display: grid;
+  gap: 4px;
+  font-weight: 600;
+}
+
+.pn__pesan {
+  padding: 10px 12px;
+  background: var(--kaca-muda);
+  border-left: 3px solid var(--kaca);
+}
+
+.pn__pesan--galat {
+  background: #fbe9e7;
+  border-left-color: var(--galat);
+  color: #7a1913;
+}
+
+/* Pesan hasil aksi tetap terlihat walau halaman sudah digulir */
+.pn__info {
+  position: sticky;
+  top: 8px;
+  z-index: 5;
+}
+
+.pn__info:empty {
+  display: none;
+}
+
+.pn__info .pn__pesan {
+  margin: 0;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+}
+
+/* Rencana pembayaran: tahap bernomor */
+.pn__tahap {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+
+.pn__tahap li {
+  display: grid;
+  grid-template-columns: 32px 1fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.pn__tahap small {
+  display: block;
+  color: var(--tinta-2);
+}
+
+.pn__tahap-no {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  font-weight: 700;
+  font-size: 0.85rem;
+  border: 1px solid var(--tinta);
+  border-radius: 50%;
+  background: #fff;
+}
+
+.pn__tahap--ok .pn__tahap-no {
+  background: var(--kaca);
+  border-color: var(--kaca);
+  color: #fff;
+}
+
+.pn__ok {
+  color: #15523f;
+  font-weight: 600;
+}
+
+.pn__tenggat {
+  color: #7a5a00;
+  font-weight: 600;
+}
+
+.pn__ketentuan {
+  margin: 8px 0 0;
+  padding-left: 20px;
+  display: grid;
+  gap: 4px;
+  font-size: 0.9rem;
+  color: var(--tinta-2);
+}
+
+.pn__kartu details summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.pn__notif {
+  display: inline-block;
+  min-width: 20px;
+  padding: 0 6px;
+  margin-left: 6px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  color: #fff;
+  background: var(--galat);
+  border-radius: 999px;
+}
+
+.tombol--bahaya {
+  background: transparent;
+  color: var(--galat);
+  border: 1px solid var(--galat);
+}
+
+.tombol--bahaya:hover {
+  background: var(--galat);
+  color: #fff;
+}
+
+/* Tombol tanya mengambang (menggantikan WhatsApp) */
+.tanya-mengambang {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  background: var(--tinta);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+}
+
+.tanya-mengambang:hover {
+  color: #fff;
+  background: var(--kaca);
+}
+
+@media (max-width: 520px) {
+  .tanya-mengambang span {
+    display: none;
+  }
+  .tanya-mengambang {
+    padding: 14px;
+  }
+  .pn__kartu {
+    padding: 16px;
+  }
+}
+
+@media print {
+  .tanya-mengambang {
+    display: none !important;
+  }
+}
+
+/* Akun: tanda aksi */
+.akun__aksi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 8px;
+}

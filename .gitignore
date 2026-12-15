@@ -41,3 +41,19 @@ next-env.d.ts
 
 public/media
 
+
+AKUN_DEMO.txt
+kaca.db
+dev.log
+/public/media
+
+/backups
+/public/desain
+
+/bukti-bayar
+
+# uji & deploy
+*.db
+*.db-*
+/test-results
+/data

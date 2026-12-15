@@ -1,0 +1,24 @@
+# Jalankan dari folder ini:  docker compose up -d --build
+# Semua data penting ada di ./data (database, foto, bukti bayar, cadangan). JANGAN dihapus; cadangkan folder itu.
+services:
+  app:
+    build:
+      context: .
+      args:
+        NEXT_PUBLIC_SERVER_URL: ${NEXT_PUBLIC_SERVER_URL:?isi NEXT_PUBLIC_SERVER_URL di file .env, contoh https://domainanda.com}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: file:/data/kaca.db
+      # Simulasi pembayaran tidak pernah aktif di produksi, tetapi dimatikan juga di sini agar jelas.
+      PEMBAYARAN_SIMULASI: "false"
+    # Hanya bisa diakses dari server itu sendiri; yang membuka ke internet adalah Nginx (HTTPS) di depannya.
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - ./data/db:/data
+      - ./data/media:/app/public/media
+      - ./data/desain:/app/public/desain
+      - ./data/bukti-bayar:/app/bukti-bayar
+      - ./data/backups:/app/backups

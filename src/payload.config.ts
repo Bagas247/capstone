@@ -1,93 +1,84 @@
 import { sqliteAdapter } from '@payloadcms/db-sqlite'
-import {
-  BoldFeature,
-  EXPERIMENTAL_TableFeature,
-  IndentFeature,
-  ItalicFeature,
-  LinkFeature,
-  OrderedListFeature,
-  UnderlineFeature,
-  UnorderedListFeature,
-  lexicalEditor,
-} from '@payloadcms/richtext-lexical'
+import { lexicalEditor } from '@payloadcms/richtext-lexical'
+import { id } from '@payloadcms/translations/languages/id'
+import { en } from '@payloadcms/translations/languages/en'
 import path from 'path'
 import { buildConfig } from 'payload'
+import sharp from 'sharp'
 import { fileURLToPath } from 'url'
 
-import { Categories } from '@/collections/Categories'
-import { Media } from '@/collections/Media'
-import { Pages } from '@/collections/Pages'
-import { Users } from '@/collections/Users'
-import { Footer } from '@/globals/Footer'
-import { Header } from '@/globals/Header'
-import { plugins } from './plugins'
+import { nodemailerAdapter } from '@payloadcms/email-nodemailer'
 
-const filename = fileURLToPath(import.meta.url)
-const dirname = path.dirname(filename)
+import { BuktiBayar } from '@/collections/BuktiBayar'
+import { Desain } from '@/collections/Desain'
+import { KlaimGaransi } from '@/collections/KlaimGaransi'
+import { Media } from '@/collections/Media'
+import { Pembayaran } from '@/collections/Pembayaran'
+import { Penawaran } from '@/collections/Penawaran'
+import { Pesan } from '@/collections/Pesan'
+import { PesanUmum } from '@/collections/PesanUmum'
+import { Produk } from '@/collections/Produk'
+import { Proyek, Testimoni } from '@/collections/Proyek'
+import { Users } from '@/collections/Users'
+import { PengaturanBayar } from '@/globals/PengaturanBayar'
+import { PengaturanLayanan } from '@/globals/PengaturanLayanan'
+import { Perusahaan } from '@/globals/Perusahaan'
+import { emailKonsol } from '@/lib/email-konsol'
+import { migrations } from '@/migrations'
+
+const dirname = path.dirname(fileURLToPath(import.meta.url))
+
+if (!process.env.PAYLOAD_SECRET) {
+  throw new Error('PAYLOAD_SECRET belum diisi di file .env')
+}
 
 export default buildConfig({
   admin: {
-    components: {
-      // The `BeforeLogin` component renders a message that you see while logging into your admin panel.
-      // Feel free to delete this at any time. Simply remove the line below and the import `BeforeLogin` statement on line 15.
-      beforeLogin: ['@/components/BeforeLogin#BeforeLogin'],
-      // The `BeforeDashboard` component renders the 'welcome' block that you see after logging into your admin panel.
-      // Feel free to delete this at any time. Simply remove the line below and the import `BeforeDashboard` statement on line 15.
-      beforeDashboard: ['@/components/BeforeDashboard#BeforeDashboard'],
-    },
     user: Users.slug,
+    meta: { titleSuffix: ' · Panel Divisi Alumunium' },
+    components: {
+      beforeDashboard: [
+        '@/components/admin/PantauOnline#PantauOnline',
+        '@/components/admin/RingkasanPenjualan#RingkasanPenjualan',
+      ],
+      // Menu "Laporan" di navigasi samping + halaman laporannya (keuangan, piutang, pemasangan, garansi).
+      afterNavLinks: ['@/components/admin/TautanLaporan#TautanLaporan'],
+      views: {
+        laporan: { Component: '@/components/admin/Laporan#Laporan', path: '/laporan' },
+      },
+    },
   },
-  collections: [Users, Pages, Categories, Media],
+  i18n: {
+    supportedLanguages: { id, en },
+    fallbackLanguage: 'id',
+  },
+  collections: [Produk, Penawaran, Pembayaran, KlaimGaransi, Pesan, PesanUmum, Desain, BuktiBayar, Proyek, Testimoni, Users, Media],
+  globals: [Perusahaan, PengaturanBayar, PengaturanLayanan],
   db: sqliteAdapter({
-    client: {
-      url: process.env.DATABASE_URL || '',
-    },
+    client: { url: process.env.DATABASE_URL || 'file:./kaca.db' },
+    // Produksi (NODE_ENV=production) tidak memakai "push": tabel dibuat/diperbarui lewat migrasi saat server pertama jalan.
+    // Setelah mengubah koleksi/field: npm run migrasi:buat -- nama-perubahan  (lalu commit file di src/migrations).
+    prodMigrations: migrations,
   }),
-  editor: lexicalEditor({
-    features: () => {
-      return [
-        UnderlineFeature(),
-        BoldFeature(),
-        ItalicFeature(),
-        OrderedListFeature(),
-        UnorderedListFeature(),
-        LinkFeature({
-          enabledCollections: ['pages'],
-          fields: ({ defaultFields }) => {
-            const defaultFieldsWithoutUrl = defaultFields.filter((field) => {
-              if ('name' in field && field.name === 'url') return false
-              return true
-            })
-
-            return [
-              ...defaultFieldsWithoutUrl,
-              {
-                name: 'url',
-                type: 'text',
-                admin: {
-                  condition: ({ linkType }) => linkType !== 'internal',
-                },
-                label: ({ t }) => t('fields:enterURL'),
-                required: true,
-              },
-            ]
-          },
-        }),
-        IndentFeature(),
-        EXPERIMENTAL_TableFeature(),
-      ]
-    },
-  }),
-  //email: nodemailerAdapter(),
-  endpoints: [],
-  globals: [Header, Footer],
-  plugins,
-  secret: process.env.PAYLOAD_SECRET || '',
+  editor: lexicalEditor(),
+  sharp,
+  upload: { limits: { fileSize: 8_000_000 } },
+  // Email notifikasi (penawaran, tagihan, pesan, lupa sandi): isi SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS di .env untuk mengaktifkan.
+  // Tanpa SMTP, isi email dicetak di log server saat dev/uji (lihat lib/email-konsol.ts); di produksi email TIDAK terkirim.
+  email: process.env.SMTP_HOST
+    ? nodemailerAdapter({
+        defaultFromAddress: process.env.SMTP_FROM || process.env.SMTP_USER || 'noreply@localhost',
+        defaultFromName: process.env.SMTP_FROM_NAMA || 'Divisi Alumunium',
+        transportOptions: {
+          host: process.env.SMTP_HOST,
+          port: Number(process.env.SMTP_PORT || 587),
+          secure: Number(process.env.SMTP_PORT || 587) === 465,
+          auth: { user: process.env.SMTP_USER, pass: process.env.SMTP_PASS },
+        },
+      })
+    : emailKonsol(),
+  secret: process.env.PAYLOAD_SECRET,
   typescript: {
     outputFile: path.resolve(dirname, 'payload-types.ts'),
   },
-  // Sharp is now an optional dependency -
-  // if you want to resize images, crop, set focal point, etc.
-  // make sure to install it and pass it to the config.
-  // sharp,
 })
